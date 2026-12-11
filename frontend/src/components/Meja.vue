@@ -1,10 +1,17 @@
 <script setup lang="ts">
+// ============================================================================
+// KOMPONEN LATAR BELAKANG MEJA POS & EFEK PARALLAX 2D
+// Menampilkan permukaan meja kerja (tekstur kertas/kayu, lampu sorot, bekas gelas,
+// pulpen vektor, dan filter SVG tinta stempel kasar). Menggerakkan CSS --mx & --my
+// secara halus (lerp) mengikuti kursor untuk menciptakan ilusi kedalaman lapisan.
+// ============================================================================
 import { onMounted, onUnmounted } from 'vue';
 import { diam } from '../lib/gerak';
 
-// Latar meja dan lampu. Kursor mengisi --mx dan --my, lalu tiap lapisan bergeser dengan jaraknya sendiri.
+// tx/ty = target posisi pointer ternormalisasi (-1..1), cx/cy = nilai terinterpolasi saat ini.
 let tx = 0, ty = 0, cx = 0, cy = 0, jalan = false;
 
+// Loop requestAnimationFrame untuk mengejar posisi kursor dengan damping 0.09 (halus).
 function langkah() {
     cx += (tx - cx) * .09;
     cy += (ty - cy) * .09;
@@ -14,6 +21,7 @@ function langkah() {
     else jalan = false;
 }
 
+// Perbarui target saat pointer bergerak dan nyalakan loop animasi bila belum berjalan.
 function gerakKursor(e: PointerEvent) {
     tx = e.clientX / innerWidth * 2 - 1;
     ty = e.clientY / innerHeight * 2 - 1;

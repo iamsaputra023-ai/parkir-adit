@@ -1,14 +1,20 @@
 <script setup lang="ts">
+// ============================================================================
+// PAPAN INFORMASI SPLIT-FLAP REAL-TIME DI BAGIAN ATAS HALAMAN
+// Menampilkan 4 panel DeretFlap: Slot kosong, Kendaraan di dalam, Pendapatan hari ini,
+// dan status aktivitas terakhir. Auto-refresh tiap 15 detik selama tab aktif.
+// ============================================================================
 import { computed, onMounted, onUnmounted } from 'vue';
 import DeretFlap from './DeretFlap.vue';
 import { auth } from '../lib/auth';
 import { papan, segarkanPapan } from '../lib/papan';
 
-// Papan kondisi parkir di dinding. Angkanya dari backend, baris terakhir dari aksi di halaman.
 const r = computed(() => papan.ringkasan);
+// Pad angka dengan angka 0 di depan agar panjang digit di papan flap selalu rata.
 const angka = (n: number | undefined, p: number) => n === undefined ? '' : String(n).padStart(p, '0');
 let timer: ReturnType<typeof setInterval>;
 
+// Ambil ringkasan saat pertama tampil dan jadwalkan polling tiap 15 detik.
 onMounted(() => {
     if (auth.user) segarkanPapan();
     timer = setInterval(() => { if (auth.user && !document.hidden) segarkanPapan(); }, 15000);

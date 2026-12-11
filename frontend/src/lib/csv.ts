@@ -1,10 +1,14 @@
+// ============================================================================
+// EKSPOR REKAP LAPORAN KE CSV (SIAP EXCEL INDONESIA)
+// ============================================================================
 import { kapital, nomorParkir, waktu } from './format';
 import type { Laporan } from './tipe';
 
-// Tanda kutip digandakan, dan awalan = + - @ diberi ' supaya tidak dibaca rumus oleh Excel.
+// Amankan sel CSV dari rumus Excel (awalan = + - @ diberi tanda petik) dan gandakan tanda kutip ganda.
 const sel = (v: string | number) => `"${String(v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
 
-// Unduh rekap sebagai file CSV.
+// [KISI 4 - Rekap Transaksi Owner: Export data rekap transaksi ke file CSV dengan proteksi formula Excel]
+// Bangun isi file CSV dengan pemisah ';' dan UTF-8 BOM lalu picu pengunduhan otomatis.
 export function unduhCsv(laporan: Laporan, dari: string, sampai: string) {
     const baris: (string | number)[][] = [
         ['No Parkir', 'Plat Nomor', 'Jenis', 'Area', 'Masuk', 'Keluar', 'Durasi (jam)', 'Biaya'],

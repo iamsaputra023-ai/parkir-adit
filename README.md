@@ -41,7 +41,18 @@ Buka http://localhost:5174. Akun tes: `admin`, `petugas`, dan `owner`, password 
 
 ## Dokumen
 
-Semua dokumen SPK ada di folder `docs/`, mulai dari [docs/README.md](docs/README.md).
+Semua dokumen SPK ada di folder `docs/`, mulai dari [docs/README.md](docs/README.md) dan [docs/SWIMLANE.md](docs/SWIMLANE.md).
+
+## Activity Diagram (Swimlane)
+
+### 1. Activity Diagram — Kendaraan Masuk (Check-In)
+![Activity Diagram Swimlane Masuk](docs/swimlane-masuk.png)
+
+### 2. Activity Diagram — Kendaraan Keluar & Pembayaran (Check-Out)
+![Activity Diagram Swimlane Keluar](docs/swimlane-keluar.png)
+
+### 3. Activity Diagram — Login, Admin & Owner
+![Activity Diagram Swimlane Admin Owner](docs/swimlane-admin-owner.png)
 
 ## Struktur frontend
 

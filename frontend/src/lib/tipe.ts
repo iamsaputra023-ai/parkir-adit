@@ -31,6 +31,7 @@ export interface Ringkasan {
 
 export interface Tiket {
     id_parkir: number;
+    id_area?: number;
     plat_nomor: string;
     jenis_kendaraan: string;
     nama_area: string;

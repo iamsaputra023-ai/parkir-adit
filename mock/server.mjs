@@ -1,8 +1,12 @@
-// Server tiruan sesuai docs/KONTRAK_API.md, supaya frontend bisa dicoba sebelum backend asli ada.
-// Data hanya disimpan di memori dan hilang saat server dimatikan. Password semua akun: 123456.
+// ============================================================================
+// SERVER API TIRUAN IN-MEMORY (MOCK SERVER)
+// Dibuat sesuai docs/KONTRAK_API.md agar frontend bisa dijalankan & diuji tanpa MySQL.
+// Semua data hanya disimpan di RAM (hilang saat server dimatikan). Password akun: 123456.
+// ============================================================================
 import { createServer } from 'node:http';
 
 const PORT = 4100;
+// Basis data sementara di memori yang meniru struktur 6 tabel MySQL.
 const db = {
     users: [
         { id_user: 1, nama_lengkap: 'Admin Parkir', username: 'admin', password: '123456', role: 'admin', status_aktif: 1 },
@@ -23,21 +27,25 @@ const db = {
     transaksi: [],
     logs: []
 };
+// Generator ID auto-increment tiruan.
 let nomor = 100;
 const baru = () => ++nomor;
 
+// Error dengan kode status HTTP agar handler server bisa langsung mengirim status JSON.
 class Gagal extends Error {
     constructor(status, message) { super(message); this.status = status; }
 }
 
+// Catat log baru ke awal array (terbaru di indeks 0) dan buang field password saat mengembalikan user.
 const catat = (user, aktivitas) => db.logs.unshift({ id_log: baru(), id_user: user.id_user, username: user.username, aktivitas, waktu_aktivitas: new Date().toISOString() });
 const tanpaPassword = ({ password, ...u }) => u;
 
+// Pastikan kolom wajib tidak kosong.
 function wajib(data, ...kolom) {
     for (const k of kolom) if (data[k] === undefined || data[k] === '') throw new Gagal(400, `${k} wajib diisi`);
 }
 
-// Token tiruan berisi id user. Backend asli wajib memakai JWT yang ditandatangani.
+// Cek token tiruan ("tiruan-<id_user>") pada header Authorization dan validasi role jika diminta.
 function masukDari(req, ...roles) {
     const token = (req.headers.authorization ?? '').replace('Bearer ', '');
     const user = db.users.find(u => `tiruan-${u.id_user}` === token && u.status_aktif);
@@ -46,6 +54,7 @@ function masukDari(req, ...roles) {
     return user;
 }
 
+// Gabungkan data transaksi dengan kendaraan, area, dan tarif menjadi objek Tiket.
 function tiket(t) {
     const k = db.kendaraan.find(x => x.id_kendaraan === t.id_kendaraan);
     const a = db.area.find(x => x.id_area === t.id_area);
@@ -53,6 +62,7 @@ function tiket(t) {
     return { id_parkir: t.id_parkir, plat_nomor: k.plat_nomor, jenis_kendaraan: r.jenis_kendaraan, nama_area: a.nama_area, tarif_per_jam: r.tarif_per_jam, waktu_masuk: t.waktu_masuk, petugas: t.petugas };
 }
 
+// Hitung durasi (dibulatkan ke atas, min 1 jam) dan total biaya parkir untuk tagihan/struk.
 function tagihan(t) {
     const data = tiket(t);
     const keluar = t.waktu_keluar ?? new Date().toISOString();
@@ -60,6 +70,7 @@ function tagihan(t) {
     return { ...data, waktu_keluar: keluar, durasi_jam, biaya_total: durasi_jam * data.tarif_per_jam };
 }
 
+// Ambil transaksi aktif berdasarkan id_parkir atau lempar 404 jika tidak ditemukan/sudah keluar.
 function aktif(id) {
     const t = db.transaksi.find(x => x.id_parkir === id && x.status === 'masuk');
     if (!t) throw new Gagal(404, 'Transaksi aktif tidak ditemukan.');

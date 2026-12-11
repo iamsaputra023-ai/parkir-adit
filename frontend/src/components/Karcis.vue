@@ -1,14 +1,20 @@
 <script setup lang="ts">
+// ============================================================================
+// KOMPONEN KARTU KARCIS FISIK TULISAN TANGAN
+// Merender karcis berwarna per jenis kendaraan (motor/mobil/lainnya) lengkap
+// dengan kemiringan acak, tepi sobekan kertas SVG/clip-path, tulisan pulpen,
+// dan efek stempel LUNAS. Nilai acak dihitung deterministik dari id_parkir.
+// ============================================================================
 import { computed } from 'vue';
 import { nomorParkir, rupiah } from '../lib/format';
 import type { Tiket } from '../lib/tipe';
 
-// Karcis parkir: formulir tercetak yang diisi tangan petugas.
-// Kemiringan, posisi, dan sobekan dihitung dari nomor parkir, jadi tiap karcis beda tapi tidak berubah saat dimuat ulang.
 const props = defineProps<{ data: Tiket }>();
 
+// PRNG deterministik (0..1) berdasarkan id_parkir agar sudut miring & sobekan tiap karcis konsisten.
 const acak = (n: number) => ((props.data.id_parkir * 9301 + n * 49297) % 233280) / 233280;
 
+// Variabel CSS untuk rotasi kartu, geseran acak di meja, kemiringan tulisan tangan, dan sudut cap stempel.
 const gaya = computed(() => ({
     '--r': `${acak(1) * 11 - 5.5}deg`,
     '--x': `${acak(2) * 26 - 13}px`,
@@ -17,7 +23,7 @@ const gaya = computed(() => ({
     '--cap': `${acak(5) * 26 - 21}deg`
 }));
 
-// Tepi bawah kertas bekas sobek.
+// Bentuk poligon bergerigi di sisi bawah kertas agar terlihat seperti bekas sobekan perforasi karcis.
 const sobek = computed(() => {
     const titik = ['0 0', '100% 0', `100% ${94 + acak(6) * 4}%`];
     for (let i = 9; i >= 1; i--) titik.push(`${i * 10}% ${95 + acak(i + 10) * 5}%`);
@@ -25,6 +31,7 @@ const sobek = computed(() => {
     return { clipPath: `polygon(${titik.join(', ')})` };
 });
 
+// Format jam masuk singkat (HH:MM) untuk kolom tulisan tangan di karcis.
 const jam = computed(() => new Date(props.data.waktu_masuk).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }));
 </script>
 

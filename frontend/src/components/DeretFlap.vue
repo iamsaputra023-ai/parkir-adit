@@ -1,13 +1,19 @@
 <script setup lang="ts">
+// ============================================================================
+// KOMPONEN DERET KEPING SPLIT-FLAP 2D
+// Menampilkan teks bergaya papan jadwal stasiun/bandara klasik.
+// Tiap karakter dibalik lewat animasi scaleY dua belahan (atas & bawah), tetap 2D.
+// ============================================================================
 import { onMounted, ref, watch } from 'vue';
 import { diam, gerak, tunggu } from '../lib/gerak';
 
-// Deret keping papan. Tiap keping berputar lewat beberapa huruf lalu berhenti di huruf tujuan.
-// Lipatan memakai scaleY pada dua belahan, jadi tetap 2D.
+// Props: teks yang ingin ditampilkan dan jumlah kotak karakter tetap (panjang).
 const props = defineProps<{ teks: string; panjang: number }>();
 const HURUF = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 const akar = ref<HTMLElement>();
 
+// Animasi membalik satu sel karakter dari huruf lama ke huruf baru:
+// gAtas melipat ke tengah (scaleY 1->0), lalu gBawah membuka ke bawah (scaleY 0->1).
 async function balik(sel: Element, baru: string) {
     const [atas, bawah, gAtas, gBawah] = [...sel.children] as HTMLElement[];
     const lama = atas.textContent ?? ' ';
@@ -25,7 +31,8 @@ async function balik(sel: Element, baru: string) {
     bawah.firstElementChild!.textContent = baru;
 }
 
-// Satu kali putar sampai semua keping selesai.
+// Jalankan satu putaran pembaruan semua keping secara paralel dengan jeda berurutan (stagger i * 24ms).
+// Sebelum berhenti di huruf tujuan, tiap keping melewati 3-6 huruf acak untuk efek mekanis realistis.
 async function putar() {
     const isi = props.teks.toUpperCase().padEnd(props.panjang).slice(0, props.panjang);
     await Promise.all([...akar.value!.children].map(async (sel, i) => {
@@ -36,7 +43,8 @@ async function putar() {
     }));
 }
 
-// Dua putaran tidak boleh berjalan bersamaan di keping yang sama. Teks baru menunggu putaran ini selesai.
+// Antrean putaran: jika props.teks berubah saat animasi masih berjalan, tandai lagi = true
+// agar setelah putaran selesai langsung memutar ke teks terbaru tanpa bertabrakan.
 let berjalan = false, lagi = false;
 async function tampil() {
     if (berjalan) {
